@@ -252,15 +252,6 @@ themeButton.addEventListener('click', () => {
     themeButton.setAttribute('aria-label', night ? 'Aktifkan mode siang' : 'Aktifkan mode malam');
 });
 
-// Tombol Refresh Manual
-refreshButton.addEventListener('click', () => {
-    refreshButton.disabled = true;
-    lastRenderedSignature = ''; // Paksa render ulang jika diklik manual
-    pollEndpoint().finally(() => {
-        window.setTimeout(() => { refreshButton.disabled = false; }, 350);
-    });
-});
-
 // Inisialisasi
 if (window.lucide) {
     lucide.createIcons();
