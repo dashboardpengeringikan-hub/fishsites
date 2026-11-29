@@ -22,13 +22,25 @@
 
     <div class="app-shell">
         <header class="w-full border-b header-border">
-            <div class="max-w-6xl mx-auto px-5 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl flex items-center justify-center icon-tile" aria-hidden="true">
-                        <i data-lucide="thermometer-sun" class="w-5 h-5"></i>
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                    <!-- Deretan Logo di Bagian Atas -->
+                    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label="Logo institusi dan program">
+                        <img src="assets/logokampus.png" alt="Logo Kampus" class="h-8 sm:h-9 w-auto object-contain">
+                        <img src="assets/diktisaintek.png" alt="Logo Diktisaintek" class="h-8 sm:h-9 w-auto object-contain">
+                        <img src="assets/mahasiswaberdampak.png" alt="Logo Mahasiswa Berdampak" class="h-8 sm:h-9 w-auto object-contain">
                     </div>
-                    <span data-template-id="brand-name" class="canva-text heading-ink font-bold tracking-tight brand-name">Dashboard Suhu Dan Kelembapan</span>
+
+                    <div class="hidden sm:block h-6 w-px bg-current opacity-20" aria-hidden="true"></div>
+
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl flex items-center justify-center icon-tile shrink-0" aria-hidden="true">
+                            <i data-lucide="thermometer-sun" class="w-5 h-5"></i>
+                        </div>
+                        <span data-template-id="brand-name" class="canva-text heading-ink font-bold tracking-tight brand-name">Dashboard Suhu Dan Kelembapan</span>
+                    </div>
                 </div>
+
                 <button id="theme-button" type="button" class="theme-button rounded-full px-4 py-3 min-h-12 flex items-center gap-2 font-semibold" aria-label="Aktifkan mode malam" aria-pressed="false">
                     <span id="night-icon" aria-hidden="true"><i data-lucide="moon" class="w-5 h-5"></i></span>
                     <span id="day-icon" class="hidden" aria-hidden="true"><i data-lucide="sun" class="w-5 h-5"></i></span>

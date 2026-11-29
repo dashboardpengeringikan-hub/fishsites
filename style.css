@@ -204,6 +204,11 @@ button:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+header img {
+  background: rgba(255, 255, 255, 0.92);
+  padding: 3px 6px;
+  border-radius: 8px;
+}
 
 /* Inline Styles Converted to Classes for cleaner HTML */
 .splash-brand { color: rgb(22, 58, 67); font-weight: 600; font-style: normal; font-size: 30px; }
