@@ -18,8 +18,8 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Setup Java 21
-        uses: actions/setup-java@v4
+      - name: Setup Java JDK
+        uses: actions/setup-java@v6.4.0
         with:
           distribution: "temurin"
           java-version: "21"
@@ -41,7 +41,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "Pengering Ikan" "com.fishsites.dashboard" --web-dir=www
+          npx cap init "pemantau tanur" "com.fishsites.dashboard" --web-dir=www
           npx cap add android
           npx cap sync android
 
@@ -56,7 +56,7 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: fishsites-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
