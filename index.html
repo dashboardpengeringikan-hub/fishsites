@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Suhu &amp; Kelembapan</title>
+    <title>Dashboard Suhu &amp; Kelembapan Tanur Gabah</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.292.0/dist/umd/lucide.min.js"></script>
@@ -15,8 +15,8 @@
             <div class="w-16 h-16 rounded-3xl flex items-center justify-center icon-tile mx-auto mb-5" aria-hidden="true">
                 <i data-lucide="thermometer-sun" class="w-8 h-8"></i>
             </div>
-            <p data-template-id="splash-brand" class="canva-text display-font font-semibold text-3xl splash-brand">Dashboard Suhu Dan Kelembapan</p>
-            <p data-template-id="splash-message" class="canva-text subtle mt-2 splash-message">Menyiapkan pemantauan suhu &amp; kelembapan</p>
+            <p class="display-font font-semibold text-3xl splash-brand">Dashboard Suhu Dan Kelembapan</p>
+            <p class="subtle mt-2 splash-message">Menyiapkan pemantauan tanur gabah (2 Sensor SHT31)</p>
         </div>
     </div>
 
@@ -37,15 +37,15 @@
                         <div class="w-9 h-9 rounded-2xl flex items-center justify-center icon-tile shrink-0" aria-hidden="true">
                             <i data-lucide="thermometer-sun" class="w-5 h-5"></i>
                         </div>
-                        <span data-template-id="brand-name" class="canva-text heading-ink font-bold tracking-tight brand-name">Dashboard Suhu Dan Kelembapan</span>
+                        <span class="heading-ink font-bold tracking-tight brand-name">Monitoring Tanur Gabah</span>
                     </div>
                 </div>
 
                 <button id="theme-button" type="button" class="theme-button rounded-full px-4 py-3 min-h-12 flex items-center gap-2 font-semibold" aria-label="Aktifkan mode malam" aria-pressed="false">
                     <span id="night-icon" aria-hidden="true"><i data-lucide="moon" class="w-5 h-5"></i></span>
                     <span id="day-icon" class="hidden" aria-hidden="true"><i data-lucide="sun" class="w-5 h-5"></i></span>
-                    <span data-template-id="night-button-label" id="night-label" class="canva-text theme-label night-label">Mode malam</span>
-                    <span data-template-id="day-button-label" id="day-label" class="canva-text theme-label hidden day-label">Mode siang</span>
+                    <span id="night-label" class="theme-label night-label">Mode malam</span>
+                    <span id="day-label" class="theme-label hidden day-label">Mode siang</span>
                 </button>
             </div>
         </header>
@@ -53,112 +53,174 @@
         <main class="max-w-6xl mx-auto px-5 sm:px-8 py-9 sm:py-14">
             <div class="reveal flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-10">
                 <div>
-                    <span data-template-id="eyebrow" class="canva-tag pill inline-block rounded-full px-3 py-1.5 font-bold tracking-widest uppercase mb-4 eyebrow-tag">PANTAU PENGERINGAN</span>
-                    <h1 data-template-id="page-title" class="canva-text heading-ink display-font font-semibold leading-tight tracking-tight max-w-2xl page-title">Suhu &amp; kelembapan, sekilas lebih jelas.</h1>
-                    <p data-template-id="page-subtitle" class="canva-text subtle mt-4 max-w-xl leading-relaxed page-subtitle">Pantau kondisi suhu dan kelembapan di ruang tanur gabah secara real-time.</p>
+                    <span class="pill inline-block rounded-full px-3 py-1.5 font-bold tracking-widest uppercase mb-4 eyebrow-tag">PANTAU PENGERINGAN · 2 SENSOR SHT31</span>
+                    <h1 class="heading-ink display-font font-semibold leading-tight tracking-tight max-w-2xl page-title">Suhu &amp; kelembapan ruang &amp; luar tanur.</h1>
+                    <p class="subtle mt-4 max-w-xl leading-relaxed page-subtitle">Pantau kondisi suhu dan kelembapan sensor dalam (0x45) dan sensor luar (0x44) pada tanur gabah.</p>
                 </div>
                 <div class="flex flex-col md:items-end gap-1">
-                    <span data-template-id="updated-label" class="canva-text subtle font-medium updated-label">Terakhir diperbarui</span>
+                    <span class="subtle font-medium updated-label">Terakhir diperbarui</span>
                     <time id="updated-time" class="font-bold" aria-live="polite">—</time>
                 </div>
             </div>
 
-            <!-- BAGIAN 1 SENSOR UTAMA -->
+            <!-- BAGIAN 1: SENSOR DALAM (RUANG PENGERING - 0x45) -->
             <section class="mb-10" aria-labelledby="inside-heading">
                 <div class="flex items-center gap-3 mb-5">
                     <div class="icon-tile rounded-2xl p-3" aria-hidden="true">
                         <i data-lucide="house" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h2 data-template-id="inside-heading" id="inside-heading" class="canva-text heading-ink display-font font-semibold inside-heading">Ruang Pengering</h2>
-                        <p data-template-id="inside-description" class="canva-text subtle inside-description">Pembacaan sensor utama SHT31</p>
+                        <h2 id="inside-heading" class="heading-ink display-font font-semibold section-heading">Ruang Pengering (Dalam)</h2>
+                        <p class="subtle section-description">Pembacaan sensor SHT31 alamat 0x45</p>
                     </div>
                 </div>
 
-                <!-- KARTU METRIK SUHU & KELEMBAPAN -->
-                <div class="grid md:grid-cols-2 gap-5 mb-5">
-                    <article data-template-id="inside-temperature-card" class="canva-card metric-card surface reveal rounded-3xl p-6 sm:p-7 metric-card-article" aria-labelledby="inside-temperature-title">
+                <div class="grid md:grid-cols-2 gap-5">
+                    <article class="metric-card surface reveal rounded-3xl p-6 sm:p-7" aria-labelledby="inside-temperature-title">
                         <div class="flex justify-between items-start gap-2">
                             <div class="icon-tile rounded-2xl p-3" aria-hidden="true">
                                 <i data-lucide="thermometer" class="w-6 h-6"></i>
                             </div>
-                            <span data-template-id="inside-temperature-tag" class="canva-tag pill rounded-full px-3 py-1 font-semibold inside-temp-tag">SUHU</span>
+                            <span class="pill rounded-full px-3 py-1 font-semibold badge-tag">SUHU DALAM</span>
                         </div>
-                        <h3 data-template-id="inside-temperature-title" id="inside-temperature-title" class="canva-text subtle font-medium mt-7 metric-card-title">Suhu ruang pengering</h3>
+                        <h3 id="inside-temperature-title" class="subtle font-medium mt-7 metric-card-title">Suhu ruang pengering</h3>
                         <div class="flex items-baseline gap-1 mt-1">
                             <span id="inside-temperature-value" class="display-font font-semibold tracking-tight metric-card-value" aria-live="polite">—</span>
-                            <span data-template-id="inside-temperature-unit" class="canva-text subtle font-semibold metric-card-unit">°C</span>
+                            <span class="subtle font-semibold metric-card-unit">°C</span>
                         </div>
                         <p id="inside-temperature-status" class="subtle mt-2 font-medium">Menunggu data sensor…</p>
                     </article>
 
-                    <article data-template-id="inside-humidity-card" class="canva-card metric-card surface reveal rounded-3xl p-6 sm:p-7 metric-card-article" aria-labelledby="inside-humidity-title">
+                    <article class="metric-card surface reveal rounded-3xl p-6 sm:p-7" aria-labelledby="inside-humidity-title">
                         <div class="flex justify-between items-start gap-2">
                             <div class="icon-tile blue rounded-2xl p-3" aria-hidden="true">
                                 <i data-lucide="droplets" class="w-6 h-6"></i>
                             </div>
-                            <span data-template-id="inside-humidity-tag" class="canva-tag pill rounded-full px-3 py-1 font-semibold inside-hum-tag">KELEMBAPAN</span>
+                            <span class="pill rounded-full px-3 py-1 font-semibold badge-tag">KELEMBAPAN DALAM</span>
                         </div>
-                        <h3 data-template-id="inside-humidity-title" id="inside-humidity-title" class="canva-text subtle font-medium mt-7 metric-card-title">Kelembapan ruang pengering</h3>
+                        <h3 id="inside-humidity-title" class="subtle font-medium mt-7 metric-card-title">Kelembapan ruang pengering</h3>
                         <div class="flex items-baseline gap-1 mt-1">
                             <span id="inside-humidity-value" class="display-font font-semibold tracking-tight metric-card-value" aria-live="polite">—</span>
-                            <span data-template-id="inside-humidity-unit" class="canva-text subtle font-semibold metric-card-unit">%</span>
+                            <span class="subtle font-semibold metric-card-unit">%</span>
                         </div>
                         <p id="inside-humidity-status" class="subtle mt-2 font-medium">Menunggu data sensor…</p>
                     </article>
                 </div>
+            </section>
 
-                <!-- KARTU HISTORI / RIWAYAT -->
-                <section data-template-id="inside-recent-card" class="canva-card surface reveal rounded-3xl p-6 sm:p-8 metric-card-article" aria-labelledby="inside-recent-title">
-                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-6">
-                        <div>
-                            <h3 data-template-id="inside-recent-title" id="inside-recent-title" class="canva-text heading-ink display-font font-semibold recent-card-title">Histori Pembacaan</h3>
-                            <p data-template-id="inside-recent-subtitle" class="canva-text subtle mt-1 recent-card-subtitle">Riwayat data terbaru yang tersimpan di Google Sheets.</p>
-                        </div>
-                        <span data-template-id="inside-recent-cap" class="canva-tag pill rounded-full px-3 py-1.5 font-semibold self-start recent-card-cap">12 Data Terakhir</span>
+            <!-- BAGIAN 2: SENSOR LUAR (0x44) -->
+            <section class="mb-10" aria-labelledby="outside-heading">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="icon-tile blue rounded-2xl p-3" aria-hidden="true">
+                        <i data-lucide="sun-medium" class="w-5 h-5"></i>
                     </div>
-                    <p id="inside-recent-empty" data-template-id="inside-recent-empty" class="canva-text subtle recent-card-empty">Belum ada data histori.</p>
-                    <ol id="inside-recent-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-label="Riwayat pembacaan sensor"></ol>
-                </section>
+                    <div>
+                        <h2 id="outside-heading" class="heading-ink display-font font-semibold section-heading">Luar Ruangan</h2>
+                        <p class="subtle section-description">Pembacaan sensor SHT31 alamat 0x44</p>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-5">
+                    <article class="metric-card surface reveal rounded-3xl p-6 sm:p-7" aria-labelledby="outside-temperature-title">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="icon-tile rounded-2xl p-3" aria-hidden="true">
+                                <i data-lucide="thermometer" class="w-6 h-6"></i>
+                            </div>
+                            <span class="pill rounded-full px-3 py-1 font-semibold badge-tag">SUHU LUAR</span>
+                        </div>
+                        <h3 id="outside-temperature-title" class="subtle font-medium mt-7 metric-card-title">Suhu luar ruangan</h3>
+                        <div class="flex items-baseline gap-1 mt-1">
+                            <span id="outside-temperature-value" class="display-font font-semibold tracking-tight metric-card-value" aria-live="polite">—</span>
+                            <span class="subtle font-semibold metric-card-unit">°C</span>
+                        </div>
+                        <p id="outside-temperature-status" class="subtle mt-2 font-medium">Menunggu data sensor…</p>
+                    </article>
+
+                    <article class="metric-card surface reveal rounded-3xl p-6 sm:p-7" aria-labelledby="outside-humidity-title">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="icon-tile blue rounded-2xl p-3" aria-hidden="true">
+                                <i data-lucide="droplets" class="w-6 h-6"></i>
+                            </div>
+                            <span class="pill rounded-full px-3 py-1 font-semibold badge-tag">KELEMBAPAN LUAR</span>
+                        </div>
+                        <h3 id="outside-humidity-title" class="subtle font-medium mt-7 metric-card-title">Kelembapan luar ruangan</h3>
+                        <div class="flex items-baseline gap-1 mt-1">
+                            <span id="outside-humidity-value" class="display-font font-semibold tracking-tight metric-card-value" aria-live="polite">—</span>
+                            <span class="subtle font-semibold metric-card-unit">%</span>
+                        </div>
+                        <p id="outside-humidity-status" class="subtle mt-2 font-medium">Menunggu data sensor…</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- PANEL KONTROL KIPAS -->
+            <section class="surface reveal rounded-3xl p-6 sm:p-8 mb-10" aria-labelledby="fan-heading">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+                    <div>
+                        <h2 id="fan-heading" class="heading-ink display-font font-semibold section-heading">Kontrol Kipas (Sel G2)</h2>
+                        <p id="fan-mode-info" class="subtle mt-1">Mode AUTO mengikuti jadwal WITA 08:00–18:00 atau paksa ON/OFF.</p>
+                    </div>
+                    <span id="fan-mode-badge" class="pill rounded-full px-3.5 py-1.5 font-bold self-start sm:self-auto" aria-live="polite">MODE: AUTO</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="fan-auto-toggle" type="button" data-fan-mode="AUTO" class="fan-btn rounded-full px-5 py-2.5 font-semibold">AUTO (08–18 WITA)</button>
+                    <button id="fan-on-btn" type="button" data-fan-mode="ON" class="fan-btn rounded-full px-5 py-2.5 font-semibold">Paksa ON</button>
+                    <button id="fan-off-btn" type="button" data-fan-mode="OFF" class="fan-btn rounded-full px-5 py-2.5 font-semibold">Paksa OFF</button>
+                </div>
+            </section>
+
+            <!-- KARTU HISTORI / RIWAYAT -->
+            <section class="surface reveal rounded-3xl p-6 sm:p-8 mb-10" aria-labelledby="inside-recent-title">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-6">
+                    <div>
+                        <h3 id="inside-recent-title" class="heading-ink display-font font-semibold recent-card-title">Histori Pembacaan</h3>
+                        <p class="subtle mt-1 recent-card-subtitle">Riwayat data dalam &amp; luar yang tersimpan di Google Sheets.</p>
+                    </div>
+                    <span class="pill rounded-full px-3 py-1.5 font-semibold self-start recent-card-cap">12 Data Terakhir</span>
+                </div>
+                <p id="inside-recent-empty" class="subtle recent-card-empty">Belum ada data histori.</p>
+                <ol id="inside-recent-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-label="Riwayat pembacaan sensor"></ol>
             </section>
 
             <!-- PANEL STATUS KONEKSI -->
-            <section data-template-id="connection-panel" class="canva-card surface reveal rounded-3xl p-6 sm:p-8 mb-10 metric-card-article" aria-labelledby="connection-heading">
+            <section class="surface reveal rounded-3xl p-6 sm:p-8 mb-10" aria-labelledby="connection-heading">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h2 data-template-id="connection-heading" id="connection-heading" class="canva-text heading-ink display-font font-semibold connection-heading">Sumber data</h2>
-                        <p data-template-id="connection-description" class="canva-text subtle mt-1 connection-description">Sinkronisasi otomatis dengan Google Sheets.</p>
+                        <h2 id="connection-heading" class="heading-ink display-font font-semibold section-heading">Sumber data</h2>
+                        <p class="subtle mt-1">Sinkronisasi otomatis dengan Google Sheets.</p>
                     </div>
-                    <span id="connection-status" data-template-id="connection-status" class="canva-tag pill rounded-full px-3 py-1.5 font-semibold connection-status" aria-live="polite">Menghubungkan…</span>
+                    <span id="connection-status" class="pill rounded-full px-3 py-1.5 font-semibold connection-status" aria-live="polite">Menghubungkan…</span>
                 </div>
                 <div class="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
                     <p>
-                        <span data-template-id="endpoint-label" class="canva-text subtle font-semibold endpoint-label">Status Sheet:</span>
-                        <span id="endpoint-display" class="subtle">Aktif (1 Sensor)</span>
+                        <span class="subtle font-semibold">Status Sheet:</span>
+                        <span id="endpoint-display" class="subtle">Aktif (2 Sensor SHT31)</span>
                     </p>
                     <p>
-                        <span data-template-id="last-sync-label" class="canva-text subtle font-semibold sync-label">Pembaruan terakhir:</span>
+                        <span class="subtle font-semibold">Pembaruan terakhir:</span>
                         <time id="last-sync-time" class="font-semibold">—</time>
                     </p>
                 </div>
             </section>
 
             <footer class="pt-7 text-center">
-                <p data-template-id="footer-note" class="canva-text subtle footer-note">Dirancang untuk melihat kondisi, bukan menggantikan alat ukur.</p>
+                <p class="subtle footer-note">Dirancang untuk melihat kondisi, bukan menggantikan alat ukur.</p>
             </footer>
         </main>
     </div>
 
     <!-- TEMPLATE BARIS HISTORI -->
     <template id="reading-template">
-        <li data-template-id="recent-row" class="canva-card recent-row rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0">
-                <time data-template-id="recent-time" class="canva-text recent-time font-bold block"></time>
-                <span data-template-id="recent-date" class="canva-text subtle text-xs block"></span>
+        <li class="recent-row rounded-2xl p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+                <time class="recent-time font-bold"></time>
+                <span class="subtle text-xs recent-date"></span>
             </div>
-            <div class="recent-values flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
-                <span data-template-id="recent-temperature" class="canva-text reading-temp"></span>
-                <span data-template-id="recent-humidity" class="canva-text reading-humidity"></span>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+                <span class="reading-temp">Dalam: <span class="val-in-temp">—</span> · <span class="val-in-hum">—</span></span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold subtle">
+                <span>Luar: <span class="val-out-temp">—</span> · <span class="val-out-hum">—</span></span>
             </div>
         </li>
     </template>

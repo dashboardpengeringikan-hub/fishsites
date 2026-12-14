@@ -1,24 +1,25 @@
 const themeButton = document.getElementById('theme-button');
-const refreshButton = document.getElementById('refresh-button');
 const connectionStatus = document.getElementById('connection-status');
 const lastSyncTime = document.getElementById('last-sync-time');
 const endpointDisplay = document.getElementById('endpoint-display');
+const fanButtons = document.querySelectorAll('.fan-btn');
+const fanModeBadge = document.getElementById('fan-mode-badge');
+const fanModeInfo = document.getElementById('fan-mode-info');
 
-// === ISIKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI ===
-// Pastikan berakhiran ?action=read
-const DATA_ENDPOINT = 'https://script.google.com/macros/s/AKfycbytDg_BlBeoOKm64ucUc2ZzMQD0_9X4cwThU_l4kpoLTd1dXbQguseRQSe1D5M1Jv-V/exec?action=read';
+// URL Web App Google Apps Script
+const BASE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbytDg_BlBeoOKm64ucUc2ZzMQD0_9X4cwThU_l4kpoLTd1dXbQguseRQSe1D5M1Jv-V/exec';
+const DATA_ENDPOINT = `${BASE_SCRIPT_URL}?action=read`;
 
 const POLL_INTERVAL = 3000; // Refresh data otomatis tiap 3 detik
 const MAX_HISTORY = 12;
 
 let isFetching = false;
+let isUpdatingFan = false;
 let lastRenderedSignature = '';
-const displayedValues = {
-    temperature: null,
-    humidity: null
-};
+let currentFanMode = 'AUTO';
 
-// Parsing timestamp aman (mendukung ISO string maupun "YYYY-MM-DD HH:mm:ss")
+const displayedValues = {};
+
 function parseReadingDate(rawTs) {
     if (!rawTs) return new Date();
     if (typeof rawTs === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(rawTs.trim())) {
@@ -28,7 +29,6 @@ function parseReadingDate(rawTs) {
     return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
 
-// Animasi perpindahan angka agar terasa halus (smooth)
 function animateValue(el, targetVal, decimals = 1, duration = 450) {
     if (!el) return;
     const nextNum = Number(targetVal);
@@ -37,22 +37,21 @@ function animateValue(el, targetVal, decimals = 1, duration = 450) {
         return;
     }
 
-    const prevNum = displayedValues[el.dataset.metricKey];
-    el.dataset.metricKey = el.id;
+    const key = el.id;
+    const prevNum = displayedValues[key];
 
-    if (prevNum === null || Number.isNaN(prevNum) || Math.abs(prevNum - nextNum) < 0.001) {
+    if (prevNum === null || prevNum === undefined || Number.isNaN(prevNum) || Math.abs(prevNum - nextNum) < 0.001) {
         el.textContent = nextNum.toLocaleString('id-ID', {
             minimumFractionDigits: decimals,
             maximumFractionDigits: decimals
         });
-        displayedValues[el.id] = nextNum;
+        displayedValues[key] = nextNum;
         return;
     }
 
     const startTime = performance.now();
     function step(now) {
         const progress = Math.min((now - startTime) / duration, 1);
-        // Easing cubic out
         const eased = 1 - Math.pow(1 - progress, 3);
         const current = prevNum + (nextNum - prevNum) * eased;
 
@@ -68,36 +67,95 @@ function animateValue(el, targetVal, decimals = 1, duration = 450) {
                 minimumFractionDigits: decimals,
                 maximumFractionDigits: decimals
             });
-            displayedValues[el.id] = nextNum;
+            displayedValues[key] = nextNum;
         }
     }
     requestAnimationFrame(step);
 }
 
+function describeTemp(temp) {
+    if (temp < 25) return 'Terasa lebih sejuk';
+    if (temp > 35) return 'Suhu tinggi (pengeringan aktif)';
+    if (temp > 29) return 'Terasa lebih hangat';
+    return 'Dalam rentang normal';
+}
+
+function describeHum(hum) {
+    if (hum < 50) return 'Udara relatif kering';
+    if (hum > 70) return 'Udara relatif lembap';
+    return 'Kelembapan sedang';
+}
+
 function updateCards(latest) {
-    const tempEl = document.getElementById('inside-temperature-value');
-    const humEl = document.getElementById('inside-humidity-value');
-    const tempStatusEl = document.getElementById('inside-temperature-status');
-    const humStatusEl = document.getElementById('inside-humidity-status');
+    const tempIn = Number(latest.tempIn ?? latest.temperature ?? 0);
+    const humIn = Number(latest.humIn ?? latest.humidity ?? 0);
+    const tempOut = Number(latest.tempOut ?? 0);
+    const humOut = Number(latest.humOut ?? 0);
 
-    const temperature = latest.temperature == null ? 0 : Number(latest.temperature);
-    const humidity = latest.humidity == null ? 0 : Number(latest.humidity);
+    animateValue(document.getElementById('inside-temperature-value'), tempIn, 1, 450);
+    animateValue(document.getElementById('inside-humidity-value'), humIn, 1, 450);
+    animateValue(document.getElementById('outside-temperature-value'), tempOut, 1, 450);
+    animateValue(document.getElementById('outside-humidity-value'), humOut, 1, 450);
 
-    animateValue(tempEl, temperature, 1, 450);
-    animateValue(humEl, humidity, 0, 450);
+    const inTempStatus = document.getElementById('inside-temperature-status');
+    const inHumStatus = document.getElementById('inside-humidity-status');
+    const outTempStatus = document.getElementById('outside-temperature-status');
+    const outHumStatus = document.getElementById('outside-humidity-status');
 
-    if (tempStatusEl) {
-        tempStatusEl.textContent =
-            temperature < 25 ? 'Terasa lebih sejuk' :
-            temperature > 29 ? 'Terasa lebih hangat' :
-            'Dalam rentang nyaman';
+    if (inTempStatus) inTempStatus.textContent = describeTemp(tempIn);
+    if (inHumStatus) inHumStatus.textContent = describeHum(humIn);
+    if (outTempStatus) outTempStatus.textContent = describeTemp(tempOut);
+    if (outHumStatus) outHumStatus.textContent = describeHum(humOut);
+}
+
+function updateFanUI(mode) {
+    const normalized = ['AUTO', 'ON', 'OFF'].includes(String(mode || '').toUpperCase())
+        ? String(mode).toUpperCase()
+        : 'AUTO';
+    currentFanMode = normalized;
+
+    if (fanModeBadge) {
+        fanModeBadge.textContent = `MODE: ${normalized}`;
     }
 
-    if (humStatusEl) {
-        humStatusEl.textContent =
-            humidity < 50 ? 'Udara relatif kering' :
-            humidity > 70 ? 'Udara relatif lembap' :
-            'Kelembapan sedang';
+    if (fanModeInfo) {
+        if (normalized === 'ON') {
+            fanModeInfo.textContent = 'Kipas dipaksa NYALA (sel G2 = ON).';
+        } else if (normalized === 'OFF') {
+            fanModeInfo.textContent = 'Kipas dipaksa MATI (sel G2 = OFF).';
+        } else {
+            fanModeInfo.textContent = 'Mode AUTO mengikuti jadwal WITA 08:00–18:00 (sel G2 = AUTO).';
+        }
+    }
+
+    fanButtons.forEach((btn) => {
+        const isSelected = btn.dataset.fanMode === normalized;
+        btn.classList.toggle('is-active', isSelected);
+        btn.setAttribute('aria-pressed', String(isSelected));
+    });
+}
+
+async function setFanMode(mode) {
+    if (isUpdatingFan) return;
+    isUpdatingFan = true;
+    fanButtons.forEach((btn) => { btn.disabled = true; });
+
+    try {
+        const url = `${BASE_SCRIPT_URL}?action=set_fan&mode=${encodeURIComponent(mode)}&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Gagal mengubah mode kipas');
+        const data = await res.json();
+        if (data && data.fanMode) {
+            updateFanUI(data.fanMode);
+        } else {
+            updateFanUI(mode);
+        }
+    } catch (err) {
+        console.error(err);
+        if (fanModeInfo) fanModeInfo.textContent = 'Gagal memperbarui mode kipas ke Google Sheets.';
+    } finally {
+        isUpdatingFan = false;
+        fanButtons.forEach((btn) => { btn.disabled = false; });
     }
 }
 
@@ -119,14 +177,16 @@ function renderHistory(items = []) {
 
     const fragment = document.createDocumentFragment();
     sliced.forEach((item, idx) => {
-        const temp = item.temperature == null ? 0 : Number(item.temperature);
-        const hum = item.humidity == null ? 0 : Number(item.humidity);
+        const tIn = Number(item.tempIn ?? item.temperature ?? 0);
+        const hIn = Number(item.humIn ?? item.humidity ?? 0);
+        const tOut = Number(item.tempOut ?? 0);
+        const hOut = Number(item.humOut ?? 0);
         const readingTime = parseReadingDate(item.timestamp);
 
         const row = template.content.firstElementChild.cloneNode(true);
         row.style.animationDelay = `${Math.min(idx * 25, 250)}ms`;
 
-        const timeEl = row.querySelector('[data-template-id="recent-time"]');
+        const timeEl = row.querySelector('.recent-time');
         if (timeEl) {
             timeEl.dateTime = readingTime.toISOString();
             timeEl.textContent = readingTime.toLocaleTimeString('id-ID', {
@@ -136,34 +196,28 @@ function renderHistory(items = []) {
             });
         }
 
-        const dateEl = row.querySelector('[data-template-id="recent-date"]');
+        const dateEl = row.querySelector('.recent-date');
         if (dateEl) {
             dateEl.textContent = readingTime.toLocaleDateString('id-ID', {
                 day: 'numeric',
-                month: 'long',
+                month: 'short',
                 year: 'numeric'
             });
         }
 
-        const tempSpan = row.querySelector('[data-template-id="recent-temperature"]');
-        if (tempSpan) {
-            tempSpan.textContent = temp.toLocaleString('id-ID', {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1
-            }) + ' °C';
-        }
+        const inTempEl = row.querySelector('.val-in-temp');
+        const inHumEl = row.querySelector('.val-in-hum');
+        const outTempEl = row.querySelector('.val-out-temp');
+        const outHumEl = row.querySelector('.val-out-hum');
 
-        const humSpan = row.querySelector('[data-template-id="recent-humidity"]');
-        if (humSpan) {
-            humSpan.textContent = hum.toLocaleString('id-ID', {
-                maximumFractionDigits: 1
-            }) + ' %';
-        }
+        if (inTempEl) inTempEl.textContent = `${tIn.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} °C`;
+        if (inHumEl) inHumEl.textContent = `${hIn.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+        if (outTempEl) outTempEl.textContent = `${tOut.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} °C`;
+        if (outHumEl) outHumEl.textContent = `${hOut.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 
         fragment.appendChild(row);
     });
 
-    // Ganti isi list sekaligus agar tidak berkedip
     list.replaceChildren(fragment);
 }
 
@@ -182,15 +236,9 @@ function setSyncStatus(label, now = new Date()) {
 
 async function pollEndpoint() {
     if (isFetching) return;
-
-    if (!DATA_ENDPOINT || DATA_ENDPOINT.includes('PASTE_URL')) {
-        setSyncStatus('Mode simulasi (URL belum diisi)');
-        return;
-    }
-
     isFetching = true;
+
     try {
-        // Tambahkan _t agar tidak terkena cache browser/proxy
         const separator = DATA_ENDPOINT.includes('?') ? '&' : '?';
         const urlWithBust = `${DATA_ENDPOINT}${separator}_t=${Date.now()}`;
 
@@ -199,18 +247,18 @@ async function pollEndpoint() {
 
         const payload = await response.json();
 
-        // Support format baru ({ latest, history }) maupun format lama ({ data: { inside } })
+        if (payload.fanMode && payload.fanMode !== currentFanMode && !isUpdatingFan) {
+            updateFanUI(payload.fanMode);
+        }
+
         let latest = payload.latest;
         let history = Array.isArray(payload.history) ? payload.history : null;
 
-        if (!latest && payload.data && payload.data.inside) {
-            latest = payload.data.inside;
-        }
         if (!history && latest) {
             history = [latest];
         }
 
-        const signature = JSON.stringify({ latest, history });
+        const signature = JSON.stringify({ latest, history, fanMode: payload.fanMode });
         if (latest && signature !== lastRenderedSignature) {
             lastRenderedSignature = signature;
             updateCards(latest);
@@ -230,7 +278,7 @@ async function pollEndpoint() {
             });
         }
 
-        if (endpointDisplay) endpointDisplay.textContent = 'Terhubung (1 Sensor · Auto 3s)';
+        if (endpointDisplay) endpointDisplay.textContent = 'Terhubung (2 Sensor SHT31 · Auto 3s)';
         setSyncStatus('Terhubung ke Google Sheets', now);
     } catch (error) {
         console.error(error);
@@ -241,7 +289,12 @@ async function pollEndpoint() {
     }
 }
 
-// Fitur Mode Malam/Siang
+fanButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        setFanMode(btn.dataset.fanMode);
+    });
+});
+
 themeButton.addEventListener('click', () => {
     const night = document.body.classList.toggle('night');
     document.getElementById('night-label').classList.toggle('hidden', night);
@@ -252,16 +305,16 @@ themeButton.addEventListener('click', () => {
     themeButton.setAttribute('aria-label', night ? 'Aktifkan mode siang' : 'Aktifkan mode malam');
 });
 
-// Inisialisasi
 if (window.lucide) {
     lucide.createIcons();
 }
+
+updateFanUI('AUTO');
 
 window.setTimeout(() => {
     const splash = document.getElementById('splash-screen');
     if (splash) splash.classList.add('is-hidden');
 }, 850);
 
-// Ambil data langsung saat dibuka, lalu cek otomatis setiap 3 detik
 pollEndpoint();
 window.setInterval(pollEndpoint, POLL_INTERVAL);
