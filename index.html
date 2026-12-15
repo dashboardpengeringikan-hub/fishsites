@@ -55,7 +55,7 @@
                 <div>
                     <span class="pill inline-block rounded-full px-3 py-1.5 font-bold tracking-widest uppercase mb-4 eyebrow-tag">PANTAU PENGERINGAN · 2 SENSOR SHT31</span>
                     <h1 class="heading-ink display-font font-semibold leading-tight tracking-tight max-w-2xl page-title">Suhu &amp; kelembapan ruang &amp; luar tanur.</h1>
-                    <p class="subtle mt-4 max-w-xl leading-relaxed page-subtitle">Pantau kondisi suhu dan kelembapan sensor dalam (0x45) dan sensor luar (0x44) pada tanur gabah.</p>
+                    <p class="subtle mt-4 max-w-xl leading-relaxed page-subtitle">Pantau kondisi suhu dan kelembapan didalam dan luar tanur.</p>
                 </div>
                 <div class="flex flex-col md:items-end gap-1">
                     <span class="subtle font-medium updated-label">Terakhir diperbarui</span>
@@ -71,7 +71,7 @@
                     </div>
                     <div>
                         <h2 id="inside-heading" class="heading-ink display-font font-semibold section-heading">Ruang Pengering (Dalam)</h2>
-                        <p class="subtle section-description">Pembacaan sensor SHT31 alamat 0x45</p>
+                        <p class="subtle section-description">Pembacaan sensor dibagian dalam ruangan</p>
                     </div>
                 </div>
 
@@ -116,7 +116,7 @@
                     </div>
                     <div>
                         <h2 id="outside-heading" class="heading-ink display-font font-semibold section-heading">Luar Ruangan</h2>
-                        <p class="subtle section-description">Pembacaan sensor SHT31 alamat 0x44</p>
+                        <p class="subtle section-description">Pembacaan sensor diluar ruangan</p>
                     </div>
                 </div>
 
@@ -157,8 +157,9 @@
             <section class="surface reveal rounded-3xl p-6 sm:p-8 mb-10" aria-labelledby="fan-heading">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
                     <div>
-                        <h2 id="fan-heading" class="heading-ink display-font font-semibold section-heading">Kontrol Kipas (Sel G2)</h2>
+                        <h2 id="fan-heading" class="heading-ink display-font font-semibold section-heading">Kontrol Kipas.</h2>
                         <p id="fan-mode-info" class="subtle mt-1">Mode AUTO mengikuti jadwal WITA 08:00–18:00 atau paksa ON/OFF.</p>
+                        <p class="subtle mt-1">JANGAN DIUBAH JIKA TIDAK PERLU!</p>
                     </div>
                     <span id="fan-mode-badge" class="pill rounded-full px-3.5 py-1.5 font-bold self-start sm:self-auto" aria-live="polite">MODE: AUTO</span>
                 </div>
