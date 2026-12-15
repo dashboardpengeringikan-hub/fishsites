@@ -44,6 +44,35 @@ jobs:
           npx cap init "pemantau tanur" "com.fishsites.dashboard" --web-dir=www
           npx cap add android
           npx cap sync android
+          
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y imagemagick
+
+      - name: Set Mahasiswa Berdampak app icon
+        run: |
+          while read -r density launcher_size adaptive_size; do
+            resources="android/app/src/main/res/mipmap-${density}"
+            mkdir -p "$resources"
+            convert assets/mahasiswaberdampak.png \
+              -resize "${launcher_size}x${launcher_size}" \
+              -gravity center -background none -extent "${launcher_size}x${launcher_size}" \
+              "$resources/ic_launcher.png"
+            cp "$resources/ic_launcher.png" "$resources/ic_launcher_round.png"
+
+            safe_size=$((adaptive_size * 2 / 3))
+            convert assets/mahasiswaberdampak.png \
+              -resize "${safe_size}x${safe_size}" \
+              -gravity center -background none -extent "${adaptive_size}x${adaptive_size}" \
+              "$resources/ic_launcher_foreground.png"
+          done <<'EOF'
+          mdpi 48 108
+          hdpi 72 162
+          xhdpi 96 216
+          xxhdpi 144 324
+          xxxhdpi 192 432
+          EOF
 
       - name: Configure 32-bit & 64-bit ARM ABI
         run: |
